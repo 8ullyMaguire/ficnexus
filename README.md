@@ -14,6 +14,10 @@ is only the exporter; the reduction that produced it is written down in
 route table and the list of tables that are now unused but deliberately not
 dropped.
 
+The accepted M1 product spec is [`docs/design/SPEC-M1-PROVENANCE-TOOL.md`](./docs/design/SPEC-M1-PROVENANCE-TOOL.md):
+one importer, provenance-tagged deduplication and a flat JSONL export — not a third archive or forum. Older forum and
+UI-parity designs are source material, not build order.
+
 **Stack**: Rust (edition 2024) · Axum 0.8 · SQLx 0.9 · PostgreSQL · Redis ·
 optional Ollama (author-link resolution) · optional Calibre container.
 
