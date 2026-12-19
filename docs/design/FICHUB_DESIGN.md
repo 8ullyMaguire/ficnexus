@@ -19,10 +19,9 @@
 2. [Metadata Blob + Curated Normalization](#2-metadata-blob--curated-normalization)
 3. [Translations](#3-translations)
 4. [Vector Embedding Search](#4-vector-embedding-search)
-5. [Gamification & Leaderboards](#5-gamification--leaderboards)
-6. [Features for 70%+ Users](#6-features-for-70-users)
-7. [Orange Pi Constraints](#7-orange-pi-constraints)
-8. [Migration Path](#8-migration-path)
+5. [Features for 70%+ Users](#5-features-for-70-users)
+6. [Orange Pi Constraints](#6-orange-pi-constraints)
+7. [Migration Path](#7-migration-path)
 
 ---
 
@@ -344,96 +343,12 @@ User Query
 
 ---
 
-## 5. Gamification & Leaderboards
-
-> **Status: PARTIALLY IMPLEMENTED** — `reputation_events` table is live (foundation).
-> The full badge system, daily quests, and leaderboard tables are future work.
-> Proposal/voting system (Section 1) handles the curation gamification loop.
-
-### Reputation System
-
-```sql
-CREATE TABLE users (
-    id SERIAL PRIMARY KEY,
-    username TEXT UNIQUE NOT NULL,
-    password_hash TEXT NOT NULL,
-    email TEXT UNIQUE,
-    role SMALLINT DEFAULT 0,             -- 0=reader, 1=curator, 2=senior, 3=admin
-    reputation INT4 DEFAULT 0,
-    created_at TIMESTAMPTZ DEFAULT NOW()
-);
-
-CREATE TABLE reputation_events (
-    id BIGSERIAL PRIMARY KEY,
-    user_id INT4 NOT NULL REFERENCES users(id),
-    event_type TEXT NOT NULL,             -- "curation_approve", "translation", "suggestion_accept"
-    points INT4 NOT NULL,
-    reference_type TEXT,                  -- "work", "tag", "translation", "suggestion"
-    reference_id TEXT,
-    created_at TIMESTAMPTZ DEFAULT NOW()
-);
-
-CREATE TABLE user_badges (
-    id BIGSERIAL PRIMARY KEY,
-    user_id INT4 NOT NULL REFERENCES users(id),
-    badge_type TEXT NOT NULL,             -- "curator_10", "translator_50", "voter_100"
-    earned_at TIMESTAMPTZ DEFAULT NOW(),
-    UNIQUE(user_id, badge_type)
-);
-```
-
-### Reputation Point Values
-
-| Action | Points | Badge Thresholds |
-|--------|--------|------------------|
-| Suggest a tag | +3 | 10 suggestions → "Tag Enthusiast" |
-| Vote on tag | +1 | 100 votes → "Active Voter" |
-| Curation approved | +25 | 10 approved → "Curator Apprentice" |
-| Curation rejected | -5 | 50 approved → "Senior Curator" |
-| Translation submitted | +15 | 10 translations → "Translator Novice" |
-| Translation approved | +35 | 50 translations → "Polyglot" |
-| Suggestion accepted | +20 | — |
-| Daily login streak | +2/day | 7 days → "Streak Starter", 30 → "Dedicated" |
-| Report bug | +10 | — |
-
-### Leaderboards
-
-| Leaderboard | Refresh | Scope |
-|-------------|---------|-------|
-| Top Curators (week) | Every hour | Weekly XP |
-| Top Curators (all-time) | Daily | Total XP |
-| Top Translators | Daily | Translation count |
-| Most Active Voters | Hourly | Vote count |
-| Rising Stars | Daily | New users with fastest rep growth |
-| Works Most In Need | On-demand | Uncurated works by age/popularity |
-
-### API Endpoints
-
-```
-GET /api/v1/leaderboard/curators?period=week&limit=20
-GET /api/v1/leaderboard/translators?locale=es&period=all
-GET /api/v1/users/{id}/reputation
-GET /api/v1/users/{id}/badges
-POST /api/v1/users/{id}/claim-badge/{badge_type}
-```
-
-### Daily Quests (Engagement)
-
-| Quest | Reward |
-|-------|--------|
-| Curate 3 works today | +50 XP, "Curator" badge progress |
-| Vote on 10 tags | +20 XP |
-| Translate 1 summary | +40 XP |
-| Suggest 5 tags | +15 XP |
-| Login 7 consecutive days | +100 XP, streak badge |
-
----
-
-## 6. Features for 70%+ Users
+## 5. Features for 70%+ Users
 
 > **Status: IN PROGRESS** — Core social features (bookmarks, ratings, comments)
-> and export system are live. Leaderboards, reading stats, and notifications
-> are future work.
+> and export system are live. Reading stats and notifications are future work.
+> Gamification (reputation points, badges, leaderboards, daily quests) was cut on
+> 2026-12-19: a fanfiction archive with a compulsion loop is a different product.
 
 Based on typical fanfiction platform expectations + HN-style social features:
 
@@ -455,7 +370,7 @@ Based on typical fanfiction platform expectations + HN-style social features:
 - ✅ **Comments** — discuss works
 - ✅ **Author pages** — browse by author
 
-### Tier 3: Addictive (70%+ would want)
+### Tier 3: Reading and discovery (70%+ would want)
 - ✅ **Weekly/daily popular** — trending works this week
 - ✅ **New works feed** — recently added works
 - ✅ **Reading stats** — words read, fics completed
@@ -471,14 +386,13 @@ Based on typical fanfiction platform expectations + HN-style social features:
 |-------|----------|-------------|---------------|------|
 | **P1** | User accounts, bookmarks, collections | 2 weeks | 1 week | Low |
 | **P2** | Comments, ratings, reading history | 3 weeks | 1 week | Low |
-| **P3** | Leaderboards, badge system, daily quests | 2 weeks | 2 weeks | Low |
-| **P4** | Vector search, curation workflow | 3 weeks | 2 weeks | Medium |
-| **P5** | Translations, author pages, reading stats | 2 weeks | 2 weeks | Medium |
-| **P6** | Notifications, follows, series tracking | 2 weeks | 1 week | Medium |
+| **P3** | Vector search, curation workflow | 3 weeks | 2 weeks | Medium |
+| **P4** | Translations, author pages, reading stats | 2 weeks | 2 weeks | Medium |
+| **P5** | Notifications, follows, series tracking | 2 weeks | 1 week | Medium |
 
 ---
 
-## 7. Orange Pi Constraints
+## 6. Orange Pi Constraints
 
 > **Status: REFERENCE** — Constraints unchanged. Budget estimates still valid.
 
@@ -508,7 +422,6 @@ Based on typical fanfiction platform expectations + HN-style social features:
 - Lightweight ONNX model via `fastembed` or `ort` crate (200MB RAM, disposed after batch)
 - PostgreSQL full-text search as primary index
 - Background jobs for embedding generation (cron, low priority)
-- Cached leaderboards (refresh every 5 min via cron)
 
 ### Storage Budget
 
@@ -527,7 +440,7 @@ Well within the Orange Pi's available storage.
 
 ---
 
-## 8. Migration Path
+## 7. Migration Path
 
 > **Status: Phase 0 IMPLEMENTED** — `002_unified_works.sql` has been applied.
 > The remaining phases are future work.
@@ -592,12 +505,12 @@ CREATE TABLE reputation_events ( ... );
 - Bookmarks — implemented (work_id-based)
 - Collections — extend existing opds_shelves (implemented)
 
-### Phase 2: Social & Gamification (partially done)
+### Phase 2: Social (partially done)
 
 - Comments — ✅ implemented
 - Ratings — ✅ implemented
-- reputation_events — ✅ implemented (foundation)
-- Leaderboards, badges, daily quests — ❌ future work
+- (the `reputation_events` / XP tables that exist in the schema predate the 2026-12-19 cut of the
+  gamification design; they are no longer part of this spec)
 
 ### Phase 3: Vector Search (future work) ❌
 
@@ -631,8 +544,6 @@ CREATE TABLE reputation_events ( ... );
 | Metadata blob | raw_json JSONB on fic_info | ❌ Deferred | ✅ |
 | Curated status workflow | curated_status + curator role | ❌ Deferred | ✅ |
 | Social features | bookmarks, ratings, comments | ✅ Implemented | ✅ |
-| Reputation foundation | reputation_events table | ✅ Implemented | ✅ |
-| Leaderboards & badges | reputation + badge tables | ❌ Future | ✅ |
 | Translations | work_translations table | ❌ Future | ✅ |
 | Vector search | pgvector +all-MiniLM-L6-v2 | ❌ Future | ✅ (batch) |
 | 70%+ features | 15 features across 3 tiers | 🟡 In progress | ✅ |
@@ -640,4 +551,16 @@ CREATE TABLE reputation_events ( ... );
 
 **Completed**: Unified works model, auto-merge, proposals/voting, social features (bookmarks, ratings, comments), export system (7 formats).
 **Deferred**: raw_json blob, curated_status workflow, junction tables.
-**Future**: Translations, vector search, full gamification (badges, leaderboards, daily quests).
+**Future**: Translations, vector search.
+
+---
+
+## Change log
+
+- **2026-12-19** — Cut the gamification design. Removed "Gamification & Leaderboards" (reputation
+  point values, badge thresholds, leaderboards, `/api/v1/leaderboard/*` and badge endpoints, daily
+  quests); dropped the P3 "Leaderboards, badge system, daily quests" phase and renumbered the
+  later phases; renamed Tier 3 from "Addictive" to "Reading and discovery". A fanfiction archive
+  with a compulsion loop is a different product. The schema and code that predate this cut
+  (`reputation_events`, XP tables, `migrations/010_reputation_bounties.sql`) are not removed by
+  this edit.

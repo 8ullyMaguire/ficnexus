@@ -2862,7 +2862,7 @@ Based on typical fanfiction platform expectations + HN-style social features:
 - ✅ **Comments** — discuss works
 - ✅ **Author pages** — browse by author
 
-### Tier 3: Addictive (70%+ would want)
+### Tier 3: Reading and discovery (70%+ would want)
 - ✅ **Weekly/daily popular** — trending works this week
 - ✅ **New works feed** — recently added works
 - ✅ **Reading stats** — words read, fics completed
@@ -2878,10 +2878,9 @@ Based on typical fanfiction platform expectations + HN-style social features:
 |-------|----------|-------------|---------------|------|
 | **P1** | User accounts, bookmarks, collections | 2 weeks | 1 week | Low |
 | **P2** | Comments, ratings, reading history | 3 weeks | 1 week | Low |
-| **P3** | Leaderboards, badge system, daily quests | 2 weeks | 2 weeks | Low |
-| **P4** | Vector search, curation workflow | 3 weeks | 2 weeks | Medium |
-| **P5** | Translations, author pages, reading stats | 2 weeks | 2 weeks | Medium |
-| **P6** | Notifications, follows, series tracking | 2 weeks | 1 week | Medium |
+| **P3** | Vector search, curation workflow | 3 weeks | 2 weeks | Medium |
+| **P4** | Translations, author pages, reading stats | 2 weeks | 2 weeks | Medium |
+| **P5** | Notifications, follows, series tracking | 2 weeks | 1 week | Medium |
 
 ---
 
